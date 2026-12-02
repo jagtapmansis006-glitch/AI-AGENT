@@ -1,10 +1,10 @@
 ﻿import json, re
 from llm import ask
-from tools import web_search
+from tools import web_search, calculator
 from rag import retrieve
-TOOLS = {"web_search": web_search, "rag_retrieve": retrieve}
+TOOLS = {"web_search": web_search, "rag_retrieve": retrieve, "calculator": calculator}
 SYSTEM = '''You are a research agent. Pick ONE action per turn.
-Actions: web_search (input: query string), rag_retrieve (input: query string), finish.
+Actions: web_search (input: query string), rag_retrieve (input: query string), calculator (input: a math expression such as 12*(3+4)), finish.
 Reply with JSON only, no markdown fences: {"thought": "...", "action": "...", "input": "..."}'''
 def parse_json(text):
     return json.loads(re.search(r"\{.*\}", text, re.S).group())
@@ -33,3 +33,4 @@ def run_agent(goal, max_steps=4):
                      f"Answer: {answer}\nEvidence: {json.dumps(notes)[:6000]}")
         yield {"type": "revised"}
     yield {"type": "final", "answer": answer}
+
